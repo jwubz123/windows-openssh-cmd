@@ -42,4 +42,34 @@ whoami /groups | findstr "S-1-5-32-544"
 findstr /N /I /C:"AuthorizedKeysFile" /C:"Match Group" "%ProgramData%\ssh\sshd_config"
 ```
 
+## 登记有线直连专用的 SSH 公钥
+
+此配置给 `yusong` 单独设置公钥文件，并将该公钥限制为从笔记本的有线地址 `192.168.251.1` 登录。以下命令在主机的管理员 CMD 中执行。
+
+### 1. 创建公钥文件并打开配置
+
+```cmd
+if not exist "%ProgramData%\ssh\yusong_authorized_keys" echo from="192.168.251.1" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKRUUv80t0WM6djN7N68NBtwEbNVw/PmhfRlrwthP5gi direct-ethernet-yusong>"%ProgramData%\ssh\yusong_authorized_keys"
+icacls "%ProgramData%\ssh\yusong_authorized_keys" /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F"
+copy /-Y "%ProgramData%\ssh\sshd_config" "%ProgramData%\ssh\sshd_config.before-yusong"
+notepad "%ProgramData%\ssh\sshd_config"
+```
+
+### 2. 添加账户配置
+
+在记事本里找到 `Match Group administrators`，在它的上方插入下列两行，然后保存。
+
+```text
+Match User yusong
+    AuthorizedKeysFile __PROGRAMDATA__/ssh/yusong_authorized_keys
+```
+
+### 3. 校验配置并重启 SSH
+
+回到管理员 CMD，执行下面一行。只有配置校验通过时才会重启服务。
+
+```cmd
+"%SystemRoot%\System32\OpenSSH\sshd.exe" -t && net stop sshd && net start sshd
+```
+
 [Microsoft Learn 的 OpenSSH 安装说明](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse)
