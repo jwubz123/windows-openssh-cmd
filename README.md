@@ -72,4 +72,12 @@ Match User yusong
 "%SystemRoot%\System32\OpenSSH\sshd.exe" -t && net stop sshd && net start sshd
 ```
 
+## 修复被连在一起的公钥命令
+
+如果 CMD 把创建公钥文件和后续命令粘到了同一行，可在主机的管理员 CMD 中单独运行下面一行。它会重建本指南专用的 `yusong_authorized_keys` 文件，并为其设置权限。公钥文件修复后，SSH 服务会在下一次登录时读取它。
+
+```cmd
+>"%ProgramData%\ssh\yusong_authorized_keys" echo from="192.168.251.1" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKRUUv80t0WM6djN7N68NBtwEbNVw/PmhfRlrwthP5gi direct-ethernet-yusong&& icacls "%ProgramData%\ssh\yusong_authorized_keys" /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F"
+```
+
 [Microsoft Learn 的 OpenSSH 安装说明](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse)
