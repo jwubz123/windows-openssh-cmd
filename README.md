@@ -33,4 +33,13 @@ netstat.exe -ano | findstr /R /C:":22 .*LISTENING"
 netsh advfirewall firewall add rule name="OpenSSH direct Ethernet" dir=in action=allow protocol=TCP localport=22 localip=192.168.251.2 remoteip=192.168.251.1
 ```
 
+## 检查 SSH 公钥配置
+
+用准备通过 SSH 登录的 Windows 账户打开 CMD，运行下面两行。第一行检查当前账户是否属于本地管理员组，第二行显示 SSH 服务的公钥文件配置。第一行没有输出时，可以注明「无输出」。
+
+```cmd
+whoami /groups | findstr "S-1-5-32-544"
+findstr /N /I /C:"AuthorizedKeysFile" /C:"Match Group" "%ProgramData%\ssh\sshd_config"
+```
+
 [Microsoft Learn 的 OpenSSH 安装说明](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse)
